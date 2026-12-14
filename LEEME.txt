@@ -1,0 +1,45 @@
+GENERADOR DE DILIGENCIAS  ·  VERSION 3
+=======================================
+
+QUE HACE
+Te pide los datos del expediente una sola vez, tú marcas qué diligencias quieres y
+genera copias de tus plantillas Word con los datos ya escritos. Cada documento sale
+como un archivo Word independiente que luego puedes modificar como quieras.
+Funciona SIN conexión a internet y no guarda ningún dato: todo queda en tu equipo.
+
+USO RAPIDO
+ 1. Abre la carpeta «Aplicacion» y haz doble clic en «index.html»
+    (Chrome, Edge o Firefox).
+ 2. Pulsa «Elegir carpeta Plantillas» y selecciona la carpeta «Plantillas»
+    que está junto a «Aplicacion».
+ 3. Rellena los datos, añade intervinientes si hace falta y marca las diligencias.
+ 4. Pulsa «Generar documentos». Los Word se guardan en tu carpeta de Descargas.
+
+La pestaña «Guía de plantillas» de la propia aplicación explica, paso a paso, cómo
+convertir tus Word en plantillas.
+
+ESTRUCTURA
+ Aplicacion/    index.html (la aplicación), ajustes.js (los datos que pide)
+                y recursos/ (librería necesaria, ya incluida)
+ Plantillas/    tus Word, en subcarpetas numeradas (01_Diligencias, 02_Oficios…)
+ Atendidos/     para que guardes los documentos ya revisados
+
+COMO CAMBIAR LOS DATOS QUE PIDE
+Abre «Aplicacion/ajustes.js» con el Bloc de notas. Cada dato es una línea y el
+propio archivo explica cómo añadir, quitar o cambiar uno.
+
+PUBLICAR EN GITHUB (resumen)
+ 1. En github.com crea un repositorio nuevo. Se recomienda marcarlo «Private».
+ 2. Pulsa «uploading an existing file» y arrastra el contenido de esta carpeta.
+    El archivo .gitignore evita que se suban tus Word reales de «Plantillas»
+    (solo se suben los de ejemplo).
+ 3. Para usarlo en otro equipo o pendrive: en GitHub, botón verde «Code» >
+    «Download ZIP», descomprime y abre Aplicacion/index.html. Después copia tus
+    Word a la carpeta «Plantillas».
+ IMPORTANTE: no subas a GitHub documentos con datos reales de personas ni plantillas
+ oficiales que no deban ser públicas.
+
+PRIVACIDAD
+La página tiene bloqueada cualquier conexión a internet y no guarda datos entre
+sesiones. Los documentos generados quedan en la carpeta de Descargas: bórralos o
+archívalos cuando termines.

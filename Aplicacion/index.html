@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Candado de privacidad: la página tiene prohibido hacer ninguna conexión a internet. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Generador de diligencias</title>
+<style>
+:root{
+  --bg:#f2faf5; --surface:#ffffff; --line:#d3e9db; --line-strong:#b9d9c6;
+  --g50:#eefaf3; --g100:#dff3e7; --g200:#bfe6cf; --g400:#43bd83; --g500:#2fae73; --g600:#1f9a62; --g700:#17794d; --g800:#125f3d;
+  --ink:#16342a; --muted:#587869; --danger:#b4443c; --danger-bg:#fbeceb; --warn-bg:#fff7e0; --warn:#8a6410;
+  --radius:14px; --shadow:0 1px 2px rgba(23,121,77,.06),0 8px 24px rgba(23,121,77,.07);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit}
+
+/* ---------- Cabecera ---------- */
+.top{background:linear-gradient(120deg,#d8f2e3 0%,#e9f8ef 55%,#f4fbf7 100%);border-bottom:1px solid var(--line)}
+.top-in{max-width:1120px;margin:0 auto;padding:20px 20px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{width:48px;height:48px;border-radius:13px;background:linear-gradient(145deg,var(--g500),var(--g700));display:grid;place-items:center;box-shadow:0 6px 16px rgba(23,121,77,.28)}
+.logo svg{width:26px;height:26px}
+.top h1{margin:0;font-size:22px;letter-spacing:-.2px;color:var(--g800)}
+.top p{margin:1px 0 0;color:var(--muted);font-size:13px}
+.badge{margin-left:auto;display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line-strong);color:var(--g700);font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:99px}
+.badge i{width:8px;height:8px;border-radius:50%;background:var(--g500);box-shadow:0 0 0 3px rgba(47,174,115,.25)}
+
+/* ---------- Estructura ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:18px 20px 120px}
+.tabs{display:flex;gap:6px;margin:0 0 16px;border-bottom:1px solid var(--line)}
+.tab{border:0;background:transparent;color:var(--muted);padding:10px 16px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;border-radius:8px 8px 0 0}
+.tab:hover{color:var(--g700);background:var(--g50)}
+.tab.active{color:var(--g700);border-bottom-color:var(--g500)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:0 0 16px;box-shadow:var(--shadow)}
+.panel h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:10px;color:var(--g800)}
+.panel .sub{margin:0 0 14px;color:var(--muted);font-size:13.5px}
+.step{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--g100);color:var(--g700);font-size:13px;font-weight:700;flex:none}
+.hidden{display:none!important}
+
+/* ---------- Formularios ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.field.w2{grid-column:span 2}.field.full{grid-column:1/-1}
+@media(max-width:560px){.field.w2{grid-column:auto}}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--g800);margin-bottom:5px}
+.field label .req{color:var(--danger)}
+input[type=text],input[type=date],textarea,select{width:100%;border:1px solid var(--line-strong);background:#fff;color:var(--ink);border-radius:10px;padding:10px 12px;font:inherit;transition:border-color .15s,box-shadow .15s}
+input::placeholder,textarea::placeholder{color:#8fa89a}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--g500);box-shadow:0 0 0 3px rgba(47,174,115,.22)}
+textarea{min-height:96px;resize:vertical}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--g600);flex:none;cursor:pointer}
+
+/* ---------- Botones ---------- */
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--g700);color:#fff;transition:background .15s,transform .05s}
+.btn:hover{background:var(--g800)}.btn:active{transform:translateY(1px)}
+.btn.soft{background:var(--g100);color:var(--g700)}.btn.soft:hover{background:var(--g200)}
+.btn.ghost{background:#fff;color:var(--g700);border:1px solid var(--line-strong)}.btn.ghost:hover{background:var(--g50)}
+.btn.danger{background:var(--danger-bg);color:var(--danger)}.btn.danger:hover{background:#f6d9d6}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.big{padding:13px 26px;font-size:16px;border-radius:12px;box-shadow:0 6px 16px rgba(23,121,77,.28)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.status{margin-top:12px;font-size:13.5px;color:var(--g700);font-weight:600;white-space:pre-wrap}
+.status.warn{color:var(--warn);background:var(--warn-bg);padding:10px 12px;border-radius:10px;font-weight:500}
+.status.err{color:var(--danger);background:var(--danger-bg);padding:10px 12px;border-radius:10px;font-weight:500}
+.hint{background:var(--g50);border-left:4px solid var(--g500);padding:10px 14px;border-radius:8px;color:var(--ink);font-size:13.5px;margin:12px 0}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1.5px dashed var(--line-strong);border-radius:12px;background:var(--g50)}
+
+/* ---------- Intervinientes ---------- */
+.person{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px;background:linear-gradient(180deg,#fbfefc,#f6fcf8)}
+.person-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:700;color:var(--g800);font-size:13.5px}
+.person .grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+
+/* ---------- Catálogo ---------- */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar input[type=text]{max-width:320px}
+.cat{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;overflow:hidden}
+.cat-head{background:var(--g50);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.cat-head strong{color:var(--g800)}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;background:var(--g100);color:var(--g700);padding:2px 9px;border-radius:99px;margin-left:6px}
+.tpl{display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid #e6f1ea;cursor:pointer}
+.tpl:hover{background:#f8fdfa}
+.tpl.on{background:#ecf9f1}
+.num{min-width:34px;text-align:center;font-weight:700;font-size:12px;color:var(--g700);background:var(--g100);border-radius:8px;padding:4px 6px}
+.tpl .nm{font-weight:600}.tpl small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.tpl .opt{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer}
+.tpl.bad .nm{color:var(--danger)}
+.chips{padding:2px 14px 12px 74px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#ecf9f1;font-size:12.5px;color:var(--muted)}
+.chips label{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line-strong);border-radius:99px;padding:3px 11px 3px 8px;cursor:pointer;color:var(--ink)}
+@media(max-width:640px){.tpl{grid-template-columns:auto 1fr}.tpl .num,.tpl .opt{grid-column:2}.chips{padding-left:14px}}
+
+/* ---------- Barra inferior ---------- */
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line-strong);box-shadow:0 -8px 24px rgba(23,121,77,.08);z-index:20}
+.bar-in{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.bar .sum{font-weight:700;color:var(--g800)}.bar .sum small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.bar .opts{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink)}
+.bar .opts label{display:inline-flex;gap:7px;align-items:center;cursor:pointer}
+.bar .go{margin-left:auto}
+.bar-status{max-width:1120px;margin:0 auto;padding:0 20px 10px}
+
+/* ---------- Guía ---------- */
+.guide h3{margin:24px 0 8px;color:var(--g800);font-size:16px}
+.guide h3:first-child{margin-top:0}
+.guide ol,.guide ul{padding-left:22px;margin:8px 0}
+.guide li{margin:7px 0}
+.guide code,.chip{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:13px;background:var(--g50);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--g800)}
+.chip{cursor:pointer;display:inline-block;margin:2px 3px 2px 0;padding:3px 9px}
+.chip:hover{background:var(--g100)}
+.chip.ok{background:var(--g500);color:#fff;border-color:var(--g500)}
+.mk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:10px 0}
+.mk-box{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.mk-box b{color:var(--g800)}
+.mk-box div.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:3px 0;font-size:13px;color:var(--muted)}
+.tree{background:#0f2a20;color:#d9f5e5;border-radius:12px;padding:14px 18px;font:13px/1.55 ui-monospace,Consolas,monospace;overflow:auto;white-space:pre}
+.footer{color:var(--muted);font-size:12px;text-align:center;margin:26px 0 0}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="top-in">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></div>
+  <div><h1 id="appTitle">Generador de diligencias</h1><p id="appSub"></p></div>
+  <span class="badge"><i></i>Todo se queda en este equipo</span>
+</div></header>
+
+<main class="wrap">
+<nav class="tabs">
+  <button class="tab active" data-tab="generar">Generar documentos</button>
+  <button class="tab" data-tab="guia">Guía de plantillas</button>
+</nav>
+
+<!-- ======================= GENERAR ======================= -->
+<section id="tab-generar">
+
+  <div class="panel">
+    <h2><span class="step">0</span>Carpeta de plantillas</h2>
+    <p class="sub">Elige la carpeta <b>Plantillas</b> (la que contiene tus subcarpetas con los Word). Solo se leen; tus originales no se modifican nunca.</p>
+    <div class="actions" style="margin-top:0">
+      <button class="btn" id="pickRoot">Elegir carpeta «Plantillas»</button>
+      <button class="btn soft hidden" id="reopen">Reabrir la última carpeta</button>
+      <button class="btn ghost" id="addFiles">Añadir archivos sueltos</button>
+    </div>
+    <input id="rootInput" class="hidden" type="file" webkitdirectory directory multiple>
+    <input id="filesInput" class="hidden" type="file" multiple accept=".docx">
+    <div id="folderStatus" class="status" role="status"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="step">1</span>Datos del expediente</h2>
+    <p class="sub">Se escriben una sola vez y se insertan solos en todos los documentos que elijas.</p>
+    <div class="grid" id="generalGrid"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="step">2</span>Intervinientes</h2>
+    <p class="sub">Denunciantes, testigos, investigados… Las plantillas con datos de persona generan una copia por cada uno.</p>
+    <div id="people"></div>
+    <div class="actions" style="margin-top:6px"><button class="btn soft" id="addPerson">+ Añadir interviniente</button></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="step">3</span>Diligencias a generar</h2>
+    <p class="sub">Marca los documentos que necesites. Aparecen ordenados por el número del nombre de cada archivo.</p>
+    <div class="toolbar">
+      <input type="text" id="search" placeholder="Buscar por nombre…" aria-label="Buscar plantilla">
+      <button class="btn ghost sm" id="selAll">Marcar todas las visibles</button>
+      <button class="btn ghost sm" id="selNone">Quitar todas</button>
+    </div>
+    <div id="tplList"></div>
+  </div>
+
+  <div class="panel hidden" id="extraPanel">
+    <h2><span class="step">4</span>Datos adicionales de las plantillas elegidas</h2>
+    <p class="sub">Estos datos no son del formulario general: los han añadido tus plantillas con marcadores propios. Si aparece el mismo en varias plantillas, se rellena una sola vez.</p>
+    <div class="grid" id="extraGrid"></div>
+  </div>
+
+</section>
+
+<!-- ======================= GUÍA ======================= -->
+<section id="tab-guia" class="hidden"><div class="panel guide" id="guideBox"></div></section>
+
+<p class="footer">Generador local de documentos · v3 · Revisa siempre los documentos generados antes de usarlos; no sustituye los modelos oficiales vigentes.</p>
+</main>
+
+<!-- Barra de generación -->
+<div class="bar" id="genBar">
+  <div class="bar-in">
+    <div class="sum" id="sum">Ninguna plantilla seleccionada</div>
+    <div class="opts">
+      <label><input type="checkbox" id="optBlank" checked> Marcar con ______ lo que deje vacío</label>
+      <label><input type="checkbox" id="optZip"> Agrupar todo en un solo ZIP</label>
+    </div>
+    <div class="go actions" style="margin:0">
+      <button class="btn ghost" id="clearForm">Limpiar datos</button>
+      <button class="btn big" id="generate">Generar documentos</button>
+    </div>
+  </div>
+  <div class="bar-status"><div id="genStatus" class="status" style="margin:0" role="status"></div></div>
+</div>
+
+<script src="recursos/jszip.min.js"></script>
+<script src="ajustes.js"></script>
+<script src="ajustes_local.js" onerror="void 0"></script>
+<script>
+'use strict';
+/* =========================================================================
+   GENERADOR DE DILIGENCIAS · lógica de la aplicación
+   Todo ocurre en este navegador. No hay servidor ni conexiones.
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+const A = window.AJUSTES;
+if (!A || typeof JSZip === 'undefined') {
+  document.querySelector('main').innerHTML = '<div class="panel"><p class="status err">No se han podido cargar todos los archivos de la aplicación. Comprueba que la carpeta «Aplicacion» contiene index.html, ajustes.js y la carpeta «recursos» con jszip.min.js.</p></div>';
+  throw new Error('Faltan archivos de la aplicación');
+}
+
+/* ---------- Estado ---------- */
+let templates = [];      // plantillas cargadas
+let people = [];         // intervinientes
+let nextId = 1;
+const extraValues = {};  // valores de marcadores propios (clave -> texto)
+const BLANK = A.textoParaVacios || '__________';
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+
+/* ---------- Utilidades ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function todayISO() { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function dateEs(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; }
+function dateLong(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${y}`; }
+function fileSafe(s) { return String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80); }
+function prettyKey(k) { const s = k.replace(/_/g, ' ').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
+const isDateKey = k => /^FECHA|_FECHA$/.test(k);
+
+/* =========================================================================
+   FORMULARIO GENERAL (se construye a partir de ajustes.js)
+   ========================================================================= */
+function makeControl(def, value, onInput, idPrefix) {
+  const wrap = document.createElement('div');
+  wrap.className = 'field' + (def.ancho === 2 ? ' w2' : '') + (def.ancho === 'completo' ? ' full' : '');
+  const id = idPrefix + def.clave + (idPrefix.startsWith('p') ? Math.random().toString(36).slice(2, 7) : '');
+  const label = document.createElement('label'); label.htmlFor = id;
+  label.innerHTML = esc(def.etiqueta) + (def.obligatorio ? ' <span class="req">*</span>' : '');
+  let el;
+  if (def.tipo === 'area') { el = document.createElement('textarea'); }
+  else if (def.tipo === 'lista') {
+    el = document.createElement('select');
+    (def.opciones || []).forEach(o => { const op = document.createElement('option'); op.textContent = o; el.appendChild(op); });
+  } else { el = document.createElement('input'); el.type = def.tipo === 'fecha' ? 'date' : 'text'; }
+  el.id = id; el.value = value ?? '';
+  if (def.ejemplo) el.placeholder = def.ejemplo;
+  if (onInput) { el.addEventListener('input', () => onInput(el.value)); el.addEventListener('change', () => onInput(el.value)); }
+  wrap.append(label, el);
+  return { wrap, el };
+}
+function defaultValue(def) { const loc = window.AJUSTES_LOCAL && window.AJUSTES_LOCAL.valores; if (loc && loc[def.clave] !== undefined) return loc[def.clave]; return def.hoy ? todayISO() : (def.valor ?? (def.tipo === 'lista' ? (def.opciones || [''])[0] : '')); }
+
+const generalEls = {};
+function buildGeneral() {
+  const host = $('generalGrid'); host.innerHTML = '';
+  A.campos.forEach(def => {
+    const { wrap, el } = makeControl(def, defaultValue(def), null, 'g_');
+    generalEls[def.clave] = el; host.appendChild(wrap);
+  });
+}
+function resetGeneral() { A.campos.forEach(def => { generalEls[def.clave].value = defaultValue(def); }); }
+
+/* Mapa completo de datos disponibles para sustituir (clave en MAYÚSCULAS -> texto) */
+function generalMap() {
+  const m = {};
+  A.campos.forEach(def => {
+    let v = generalEls[def.clave].value;
+    if (def.tipo === 'fecha') { m[def.clave + '_LARGA'] = dateLong(v); v = dateEs(v); }
+    m[def.clave] = v;
+  });
+  return m;
+}
+function personMap(p) {
+  const m = {};
+  A.intervinientes.campos.forEach(def => { m['PERSONA_' + def.clave] = p.v[def.clave] || ''; });
+  return m;
+}
+function knownKeys() {
+  const s = new Set();
+  A.campos.forEach(d => { s.add(d.clave); if (d.tipo === 'fecha') s.add(d.clave + '_LARGA'); });
+  A.intervinientes.campos.forEach(d => s.add('PERSONA_' + d.clave));
+  return s;
+}
+const usesPersonKey = k => k.startsWith('PERSONA_');
+
+/* =========================================================================
+   INTERVINIENTES
+   ========================================================================= */
+function personLabel(p) { return (p.v.NOMBRE || p.v.DOCUMENTO || '').trim() || '(sin nombre)'; }
+function personHasData(p) { return A.intervinientes.campos.some(d => d.clave !== 'ROL' && (p.v[d.clave] || '').trim()); }
+function addPerson() {
+  const v = {}; A.intervinientes.campos.forEach(d => v[d.clave] = defaultValue(d));
+  people.push({ id: nextId++, v }); renderPeople(); renderTemplates();
+}
+$('addPerson').onclick = addPerson;
+function renderPeople() {
+  const host = $('people'); host.innerHTML = '';
+  if (!people.length) { host.innerHTML = '<div class="empty">Todavía no hay intervinientes. Pulsa «Añadir interviniente» si alguna plantilla lo necesita.</div>'; return; }
+  people.forEach((p, i) => {
+    const card = document.createElement('div'); card.className = 'person';
+    const head = document.createElement('div'); head.className = 'person-head';
+    head.innerHTML = `<span>Interviniente ${i + 1}</span><button type="button" class="btn danger sm">Quitar</button>`;
+    head.querySelector('button').onclick = () => { people = people.filter(x => x.id !== p.id); renderPeople(); renderTemplates(); };
+    const grid = document.createElement('div'); grid.className = 'grid';
+    A.intervinientes.campos.forEach(def => {
+      const { wrap } = makeControl({ ...def, ancho: 1 }, p.v[def.clave], val => { p.v[def.clave] = val; renderTemplates(); }, 'p_');
+      grid.appendChild(wrap);
+    });
+    card.append(head, grid); host.appendChild(card);
+  });
+}
+
+/* =========================================================================
+   LECTURA DE PLANTILLAS .DOCX
+   Un .docx es un ZIP con XML. El texto está en <w:t> dentro de <w:p>.
+   Word suele partir un marcador en varios trozos (<w:t>{{NUM</w:t><w:t>ERO}}</w:t>),
+   así que trabajamos a nivel de PÁRRAFO: unimos el texto, localizamos los
+   marcadores y los sustituimos aunque estén partidos.
+   ========================================================================= */
+const NS_W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const NS_XML = 'http://www.w3.org/XML/1998/namespace';
+const PART_RE = /^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/;
+const MARK_RE = /\{\{\s*([A-Za-z0-9_.\-ÁÉÍÓÚÜÑáéíóúüñ]+)\s*\}\}/g;
+
+function paragraphTexts(p) {
+  const res = [];
+  for (const t of p.getElementsByTagNameNS(NS_W, 't')) {
+    let n = t.parentNode;
+    while (n && !(n.namespaceURI === NS_W && n.localName === 'p')) n = n.parentNode;
+    if (n === p) res.push(t);
+  }
+  return res;
+}
+function parseXml(xml, path) {
+  const doc = new DOMParser().parseFromString(xml, 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('XML no válido en ' + path);
+  return doc;
+}
+function writeText(t, text) {
+  const lines = text.split(/\r\n|\r|\n/);
+  t.textContent = lines[0]; t.setAttributeNS(NS_XML, 'xml:space', 'preserve');
+  let prev = t; const run = t.parentNode;
+  for (let i = 1; i < lines.length; i++) {
+    const br = t.ownerDocument.createElementNS(NS_W, 'w:br');
+    const nt = t.ownerDocument.createElementNS(NS_W, 'w:t');
+    nt.setAttributeNS(NS_XML, 'xml:space', 'preserve'); nt.textContent = lines[i];
+    run.insertBefore(br, prev.nextSibling); run.insertBefore(nt, br.nextSibling); prev = nt;
+  }
+}
+/* Sustituye los marcadores de un párrafo. valueOf(CLAVE) devuelve texto o undefined. */
+function fillParagraph(p, valueOf) {
+  const ts = paragraphTexts(p); if (!ts.length) return false;
+  const orig = ts.map(t => t.textContent); const texts = orig.slice();
+  const full = orig.join(''); if (!full.includes('{{')) return false;
+  const starts = []; let acc = 0; orig.forEach(s => { starts.push(acc); acc += s.length; });
+  const at = pos => { for (let k = 0; k < orig.length; k++) if (orig[k].length && pos >= starts[k] && pos < starts[k] + orig[k].length) return k; return -1; };
+  const matches = [...full.matchAll(MARK_RE)]; let changed = false;
+  for (let i = matches.length - 1; i >= 0; i--) {
+    const m = matches[i]; const val = valueOf(m[1].toUpperCase()); if (val === undefined) continue;
+    const s = m.index, e = s + m[0].length; const a = at(s), b = at(e - 1); if (a < 0 || b < 0) continue;
+    if (a === b) { texts[a] = texts[a].slice(0, s - starts[a]) + val + texts[a].slice(e - starts[a]); }
+    else {
+      texts[a] = texts[a].slice(0, s - starts[a]) + val;
+      for (let k = a + 1; k < b; k++) texts[k] = '';
+      texts[b] = texts[b].slice(e - starts[b]);
+    }
+    changed = true;
+  }
+  if (changed) texts.forEach((s, k) => { if (s !== orig[k]) writeText(ts[k], s); });
+  return changed;
+}
+async function scanMarkers(bytes) {
+  const zip = await JSZip.loadAsync(bytes); const found = [];
+  if (!zip.file('word/document.xml')) throw new Error('No es un documento Word .docx válido');
+  for (const path of Object.keys(zip.files).filter(n => PART_RE.test(n))) {
+    const doc = parseXml(await zip.file(path).async('string'), path);
+    for (const p of doc.getElementsByTagNameNS(NS_W, 'p')) {
+      const full = paragraphTexts(p).map(t => t.textContent).join('');
+      if (!full.includes('{{')) continue;
+      for (const m of full.matchAll(MARK_RE)) { const k = m[1].toUpperCase(); if (!found.includes(k)) found.push(k); }
+    }
+  }
+  return found;
+}
+async function fillDocx(bytes, valueOf) {
+  const zip = await JSZip.loadAsync(bytes);
+  for (const path of Object.keys(zip.files).filter(n => PART_RE.test(n))) {
+    const doc = parseXml(await zip.file(path).async('string'), path); let changed = false;
+    for (const p of [...doc.getElementsByTagNameNS(NS_W, 'p')]) if (fillParagraph(p, valueOf)) changed = true;
+    if (changed) {
+      const xml = new XMLSerializer().serializeToString(doc).replace(/^<\?xml[^>]*\?>\s*/, '');
+      zip.file(path, '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + xml);
+    }
+  }
+  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE', mimeType: DOCX_MIME });
+}
+
+/* =========================================================================
+   CARGA DE LA CARPETA DE PLANTILLAS
+   ========================================================================= */
+const NUM_RE = /^\s*(\d+)[\s._-]+(.+)$/;
+function parseName(base) {
+  const m = NUM_RE.exec(base);
+  if (m) return { prefix: m[1], order: parseInt(m[1], 10), name: m[2].replace(/_/g, ' ').trim() };
+  return { prefix: '', order: Infinity, name: base.replace(/_/g, ' ').trim() };
+}
+/* entries: [{file, parts:[carpetaRaiz, subcarpeta..., archivo]}] */
+async function loadEntries(entries, replace) {
+  const ignored = []; let items = [];
+  for (const en of entries) {
+    const fname = en.parts[en.parts.length - 1];
+    if (fname.startsWith('~$') || fname.startsWith('.')) continue;
+    if (!/\.docx$/i.test(fname)) { if (/\.(doc|odt|rtf|dotx?|docm)$/i.test(fname)) ignored.push(fname); continue; }
+    items.push(en);
+  }
+  const hasSub = items.some(en => en.parts.length >= 3);
+  const found = [];
+  for (const en of items) {
+    const parts = en.parts, fname = parts[parts.length - 1];
+    let catRaw = parts.length >= 3 ? parts[1] : (hasSub ? 'General' : (parts.length === 2 ? parts[0] : 'General'));
+    const cat = parseName(catRaw), doc = parseName(fname.replace(/\.docx$/i, ''));
+    const path = parts.join('/');
+    const t = { id: nextId++, path, category: cat.name || catRaw, catOrder: cat.order, prefix: doc.prefix, order: doc.order, name: doc.name || fname,
+                bytes: null, markers: [], error: '', selected: false, repeat: false, excluded: new Set() };
+    try {
+      t.bytes = await en.file.arrayBuffer();
+      t.markers = await scanMarkers(t.bytes);
+      t.repeat = t.markers.some(usesPersonKey);
+    } catch (e) {
+      const msg = e.message || String(e);
+      t.error = /zip|central directory|Corrupted/i.test(msg) ? 'el archivo está dañado o no es un .docx válido' : msg;
+    }
+    found.push(t);
+  }
+  if (replace) templates = [];
+  found.forEach(nt => {
+    const old = templates.find(t => t.path.toLowerCase() === nt.path.toLowerCase());
+    if (old) { nt.selected = old.selected; templates[templates.indexOf(old)] = nt; } else templates.push(nt);
+  });
+  sortTemplates();
+  return { count: found.length, ignored };
+}
+function sortTemplates() {
+  templates.sort((a, b) => a.catOrder - b.catOrder || a.category.localeCompare(b.category, 'es') || a.order - b.order || a.name.localeCompare(b.name, 'es', { numeric: true }));
+}
+function statusAfterLoad(res, what) {
+  let msg = `${what}: ${res.count} plantilla(s) Word reconocida(s).`;
+  const bad = templates.filter(t => t.error);
+  if (res.ignored.length) msg += `\nSe han ignorado ${res.ignored.length} archivo(s) que no son .docx (${res.ignored.slice(0, 4).join(', ')}${res.ignored.length > 4 ? '…' : ''}). Ábrelos en Word y guárdalos como «Documento de Word (.docx)».`;
+  if (bad.length) msg += `\nNo se han podido leer: ${bad.map(t => t.name).join(', ')}.`;
+  if (!res.count) msg += '\nNo se ha encontrado ningún .docx. ¿Has elegido la carpeta correcta?';
+  const el = $('folderStatus'); el.textContent = msg; el.className = 'status' + ((res.ignored.length || bad.length || !res.count) ? ' warn' : '');
+}
+
+/* --- Carpeta mediante el selector clásico (vale para todos los navegadores) --- */
+$('pickRoot').onclick = async () => {
+  if (window.showDirectoryPicker) {            // Chrome / Edge: permite recordar la carpeta
+    try {
+      const h = await window.showDirectoryPicker({ id: 'plantillas', mode: 'read' });
+      await openHandle(h); return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;     // el usuario canceló
+      console.warn('Selector avanzado no disponible, uso el clásico:', e);
+    }
+  }
+  $('rootInput').click();
+};
+$('rootInput').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  $('folderStatus').className = 'status'; $('folderStatus').textContent = 'Leyendo plantillas…';
+  const res = await loadEntries(files.map(f => ({ file: f, parts: (f.webkitRelativePath || f.name).split('/') })), true);
+  statusAfterLoad(res, 'Carpeta cargada'); renderTemplates();
+};
+$('addFiles').onclick = () => $('filesInput').click();
+$('filesInput').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = ''; if (!files.length) return;
+  const res = await loadEntries(files.map(f => ({ file: f, parts: ['Sueltas', f.name] })), false);
+  statusAfterLoad(res, 'Archivos añadidos'); renderTemplates();
+};
+
+/* --- Carpeta mediante Chrome/Edge: recuerda la ubicación entre sesiones --- */
+const idb = {
+  open() { return new Promise((ok, ko) => { const r = indexedDB.open('gd-plantillas', 1); r.onupgradeneeded = () => r.result.createObjectStore('h'); r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }); },
+  async get(k) { const db = await this.open(); return new Promise((ok, ko) => { const q = db.transaction('h').objectStore('h').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); }); },
+  async set(k, v) { const db = await this.open(); return new Promise((ok, ko) => { const q = db.transaction('h', 'readwrite').objectStore('h').put(v, k); q.onsuccess = () => ok(); q.onerror = () => ko(q.error); }); }
+};
+async function readHandle(dir) {
+  const out = [];
+  async function walk(d, parts) {
+    for await (const [name, h] of d.entries()) {
+      if (h.kind === 'directory') { if (!name.startsWith('.')) await walk(h, [...parts, name]); }
+      else out.push({ file: await h.getFile(), parts: [...parts, name] });
+    }
+  }
+  await walk(dir, [dir.name]); return out;
+}
+async function openHandle(h) {
+  $('folderStatus').className = 'status'; $('folderStatus').textContent = 'Leyendo plantillas…';
+  const res = await loadEntries(await readHandle(h), true);
+  statusAfterLoad(res, `Carpeta «${h.name}» cargada`); renderTemplates();
+  try { await idb.set('plantillas', h); $('reopen').classList.remove('hidden'); } catch (e) { /* no pasa nada si no se puede recordar */ }
+}
+$('reopen').onclick = async () => {
+  try {
+    const h = await idb.get('plantillas'); if (!h) return;
+    if ((await h.requestPermission({ mode: 'read' })) !== 'granted') { $('folderStatus').className = 'status warn'; $('folderStatus').textContent = 'No se ha dado permiso para leer la carpeta.'; return; }
+    await openHandle(h);
+  } catch (e) { $('folderStatus').className = 'status err'; $('folderStatus').textContent = 'No se pudo reabrir la carpeta; elígela de nuevo. (' + e.message + ')'; }
+};
+(async () => { if (window.showDirectoryPicker) { try { if (await idb.get('plantillas')) $('reopen').classList.remove('hidden'); } catch (e) {} } })();
+
+/* =========================================================================
+   LISTADO DE PLANTILLAS Y SELECCIÓN
+   ========================================================================= */
+const selected = () => templates.filter(t => t.selected && !t.error);
+function visibleTemplates() { const q = $('search').value.trim().toLowerCase(); return templates.filter(t => !q || (t.name + ' ' + t.category).toLowerCase().includes(q)); }
+function validPeople() { return people.filter(personHasData); }
+function targetsOf(t) { return t.repeat ? validPeople().filter(p => !t.excluded.has(p.id)) : [null]; }
+
+function renderTemplates() {
+  const host = $('tplList');
+  if (!templates.length) { host.innerHTML = '<div class="empty">Aún no has cargado plantillas. Pulsa «Elegir carpeta “Plantillas”» arriba.</div>'; updateExtra(); updateSummary(); return; }
+  const vis = visibleTemplates(); host.innerHTML = '';
+  if (!vis.length) host.innerHTML = '<div class="empty">Ninguna plantilla coincide con la búsqueda.</div>';
+  const groups = new Map(); vis.forEach(t => { if (!groups.has(t.category)) groups.set(t.category, []); groups.get(t.category).push(t); });
+  for (const [cat, items] of groups) {
+    const box = document.createElement('div'); box.className = 'cat';
+    const head = document.createElement('div'); head.className = 'cat-head';
+    head.innerHTML = `<span><strong>${esc(cat)}</strong><span class="pill">${items.length}</span></span><span><button type="button" class="btn ghost sm all">Marcar todas</button> <button type="button" class="btn ghost sm none">Ninguna</button></span>`;
+    head.querySelector('.all').onclick = () => { items.forEach(t => { if (!t.error) t.selected = true; }); renderTemplates(); };
+    head.querySelector('.none').onclick = () => { items.forEach(t => t.selected = false); renderTemplates(); };
+    box.appendChild(head);
+    items.forEach(t => {
+      const row = document.createElement('div'); row.className = 'tpl' + (t.selected ? ' on' : '') + (t.error ? ' bad' : '');
+      const custom = t.markers.filter(k => !knownKeys().has(k) && !usesPersonKey(k)).length;
+      const info = t.error ? 'No se pudo leer: ' + esc(t.error) : (t.markers.length ? `${t.markers.length} dato(s) a rellenar${custom ? ` · ${custom} propio(s)` : ''}` : 'Sin marcadores: se copiará tal cual');
+      row.innerHTML = `<input type="checkbox" ${t.selected ? 'checked' : ''} ${t.error ? 'disabled' : ''} aria-label="Seleccionar ${esc(t.name)}">
+        <span class="num">${esc(t.prefix || '–')}</span>
+        <span><span class="nm">${esc(t.name)}</span><small>${info}</small></span>
+        <label class="opt" title="Genera un documento distinto para cada interviniente"><input type="checkbox" class="rep" ${t.repeat ? 'checked' : ''}> Uno por interviniente</label>`;
+      const cb = row.querySelector('input'), rep = row.querySelector('.rep');
+      row.onclick = ev => { if (ev.target.closest('.opt') || ev.target === cb || t.error) return; t.selected = !t.selected; renderTemplates(); };
+      cb.onchange = () => { t.selected = cb.checked; renderTemplates(); };
+      rep.onchange = () => { t.repeat = rep.checked; renderTemplates(); };
+      box.appendChild(row);
+      if (t.selected && t.repeat) {
+        const ch = document.createElement('div'); ch.className = 'chips';
+        const ps = validPeople();
+        if (!ps.length) ch.textContent = 'Añade intervinientes (paso 2) para generar estas copias.';
+        else {
+          ch.append('Generar para:');
+          ps.forEach(p => {
+            const l = document.createElement('label'); const c = document.createElement('input'); c.type = 'checkbox'; c.checked = !t.excluded.has(p.id);
+            c.onchange = () => { c.checked ? t.excluded.delete(p.id) : t.excluded.add(p.id); updateSummary(); };
+            l.append(c, ` ${personLabel(p)} (${p.v.ROL || '—'})`); ch.appendChild(l);
+          });
+        }
+        box.appendChild(ch);
+      }
+    });
+    host.appendChild(box);
+  }
+  updateExtra(); updateSummary();
+}
+$('search').oninput = renderTemplates;
+$('selAll').onclick = () => { visibleTemplates().forEach(t => { if (!t.error) t.selected = true; }); renderTemplates(); };
+$('selNone').onclick = () => { templates.forEach(t => t.selected = false); renderTemplates(); };
+
+function updateSummary() {
+  const sel = selected(); const files = sel.reduce((n, t) => n + targetsOf(t).length, 0);
+  $('sum').innerHTML = sel.length
+    ? `${sel.length} plantilla(s) seleccionada(s)<small>${files} documento(s) Word se generarán</small>`
+    : 'Ninguna plantilla seleccionada<small>Marca las que necesites en el paso 3</small>';
+}
+
+/* =========================================================================
+   DATOS ADICIONALES (marcadores propios de las plantillas elegidas)
+   ========================================================================= */
+const baseKey = k => (k.endsWith('_LARGA') && isDateKey(k.slice(0, -6))) ? k.slice(0, -6) : k;
+function customKeys() {
+  const known = knownKeys(), out = [];
+  selected().forEach(t => t.markers.forEach(k => { if (known.has(k) || usesPersonKey(k)) return; const b = baseKey(k); if (!out.includes(b)) out.push(b); }));
+  return out;
+}
+function updateExtra() {
+  const keys = customKeys(), panel = $('extraPanel'), host = $('extraGrid');
+  panel.classList.toggle('hidden', !keys.length); host.innerHTML = '';
+  keys.forEach(k => {
+    const def = { clave: k, etiqueta: prettyKey(k), tipo: isDateKey(k) ? 'fecha' : 'texto' };
+    const { wrap, el } = makeControl(def, extraValues[k] ?? '', v => extraValues[k] = v, 'x_');
+    const lab = wrap.querySelector('label'); lab.innerHTML += ` <span style="font-weight:400;color:var(--muted)">{{${esc(k)}}}</span>`;
+    host.appendChild(wrap);
+  });
+}
+function extraMap() {
+  const m = {};
+  customKeys().forEach(k => { const v = extraValues[k] ?? ''; if (isDateKey(k)) { m[k] = dateEs(v); m[k + '_LARGA'] = dateLong(v); } else m[k] = v; });
+  return m;
+}
+
+/* =========================================================================
+   GENERAR
+   ========================================================================= */
+function setGen(msg, cls) { const el = $('genStatus'); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); el.style.margin = '0'; }
+function download(name, data, mime) {
+  const url = URL.createObjectURL(new Blob([data], { type: mime }));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+$('generate').onclick = async () => {
+  const sel = selected();
+  if (!sel.length) return setGen('Selecciona al menos una plantilla en el paso 3.', 'warn');
+  const missing = A.campos.filter(d => d.obligatorio && !generalEls[d.clave].value.trim());
+  if (missing.length) { generalEls[missing[0].clave].focus(); return setGen('Falta rellenar: ' + missing.map(d => d.etiqueta).join(', ') + '.', 'warn'); }
+  const needPeople = sel.filter(t => t.repeat && !targetsOf(t).length);
+  if (needPeople.length) return setGen('Estas plantillas necesitan al menos un interviniente: ' + needPeople.map(t => t.name).join(', ') + '. Añádelo en el paso 2 o desmarca «Uno por interviniente».', 'warn');
+
+  const btn = $('generate'); btn.disabled = true; setGen('Preparando documentos…');
+  try {
+    const base = { ...generalMap(), ...extraMap() };
+    const blank = $('optBlank').checked ? BLANK : '';
+    const num = fileSafe(generalEls.NUMERO ? generalEls.NUMERO.value : '') || 'Expediente';
+    const jobs = []; const used = new Set(); const errors = [];
+    for (const t of sel) for (const p of targetsOf(t)) jobs.push({ t, p });
+    const out = [];
+    for (let i = 0; i < jobs.length; i++) {
+      const { t, p } = jobs[i]; setGen(`Generando ${i + 1} de ${jobs.length}: ${t.name}…`);
+      const map = { ...base, ...(p ? personMap(p) : {}) };
+      const valueOf = key => { const b = baseKey(key); const k = (key in map) ? key : b; if (!(k in map) && !usesPersonKey(k)) return undefined; let v = map[k] ?? ''; if (!String(v).trim() && blank) v = blank; return v; };
+      try {
+        const data = await fillDocx(t.bytes, valueOf);
+        let name = fileSafe([num, (t.prefix ? t.prefix + ' ' : '') + t.name, p ? personLabel(p) : ''].filter(Boolean).join(' - '));
+        let final = name + '.docx', n = 2; while (used.has(final.toLowerCase())) final = `${name} (${n++}).docx`;
+        used.add(final.toLowerCase()); out.push({ name: final, data, category: t.category });
+      } catch (e) { console.error(e); errors.push(`${t.name}: ${e.message}`); }
+    }
+    if (!out.length) throw new Error('No se pudo generar ningún documento.\n' + errors.join('\n'));
+    if ($('optZip').checked) {
+      const zip = new JSZip(); const root = zip.folder('Atestado ' + num);
+      out.forEach(o => root.folder(fileSafe(o.category) || 'General').file(o.name, o.data));
+      download('Atestado ' + num + '.zip', await zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' }), 'application/zip');
+    } else {
+      for (let i = 0; i < out.length; i++) { setGen(`Descargando ${i + 1} de ${out.length}…`); download(out[i].name, out[i].data, DOCX_MIME); await sleep(450); }
+    }
+    setGen(`Listo: ${out.length} documento(s) generado(s) en tu carpeta de Descargas. Revísalos antes de usarlos.` + (errors.length ? '\nNo se pudieron generar: ' + errors.join(' | ') : ''), errors.length ? 'warn' : '');
+  } catch (e) { console.error(e); setGen('No se pudo generar: ' + e.message, 'err'); }
+  finally { btn.disabled = false; }
+};
+$('clearForm').onclick = () => {
+  if (!confirm('¿Borrar todos los datos del expediente y los intervinientes? Las plantillas cargadas se mantienen.')) return;
+  resetGeneral(); people = []; Object.keys(extraValues).forEach(k => delete extraValues[k]);
+  templates.forEach(t => t.excluded.clear()); renderPeople(); renderTemplates(); setGen('Formulario limpio.');
+};
+
+/* =========================================================================
+   PESTAÑAS Y GUÍA
+   ========================================================================= */
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+  ['generar', 'guia'].forEach(n => $('tab-' + n).classList.toggle('hidden', n !== b.dataset.tab));
+  $('genBar').classList.toggle('hidden', b.dataset.tab !== 'generar'); window.scrollTo(0, 0);
+});
+function chip(k) { return `<span class="chip" data-copy="{{${esc(k)}}}" title="Clic para copiar">{{${esc(k)}}}</span>`; }
+function buildGuide() {
+  const gen = A.campos.map(d => `<div class="row"><span>${esc(d.etiqueta)}</span>${chip(d.clave)}</div>` + (d.tipo === 'fecha' ? `<div class="row"><span>${esc(d.etiqueta)} (en letras)</span>${chip(d.clave + '_LARGA')}</div>` : '')).join('');
+  const per = A.intervinientes.campos.map(d => `<div class="row"><span>${esc(d.etiqueta)}</span>${chip('PERSONA_' + d.clave)}</div>`).join('');
+  $('guideBox').innerHTML = `
+<h3>Cómo funciona, en una frase</h3>
+<p>Tú preparas tus documentos Word una sola vez, dejando <b>marcadores</b> como <code>{{NUMERO}}</code> donde irá cada dato. La aplicación te pide los datos, tú marcas qué documentos quieres, y te entrega copias de esos Word con los datos ya escritos. Después los abres en Word y los modificas como quieras.</p>
+
+<h3>PARTE 1 · La carpeta de plantillas</h3>
+<ol>
+ <li><b>Localiza la carpeta «Plantillas»</b>, que está junto a «Aplicacion». Dentro hay subcarpetas: <code>01_Diligencias</code>, <code>02_Oficios</code>, <code>03_Actas</code>… Cada subcarpeta es un grupo.</li>
+ <li><b>Puedes crear, borrar o renombrar subcarpetas</b> como cualquier carpeta de Windows. El número del principio solo sirve para ordenarlas; en la aplicación se verá solo el nombre («Diligencias»).</li>
+ <li><b>Cada plantilla es un archivo Word (.docx).</b> Ponle un nombre con este formato: <code>número + guion bajo + nombre</code>. Ejemplos:
+   <div class="tree">Plantillas/
+ ├─ 01_Diligencias/
+ │   ├─ 01_Inicio_de_diligencias.docx
+ │   ├─ 02_Citacion_testigo.docx
+ │   └─ 10_Diligencia_de_remision.docx
+ └─ 02_Oficios/
+     └─ 01_Oficio_al_juzgado.docx</div>
+ La aplicación los mostrará ordenados por ese número y con el nombre limpio («Citacion testigo»).</li>
+ <li><b>Para añadir una diligencia nueva:</b> copia el Word a la subcarpeta y ponle el siguiente número. <b>Para quitarla:</b> bórrala de la carpeta. <b>Para cambiar el orden:</b> cambia los números. Después, en la aplicación pulsa de nuevo «Elegir carpeta» (o «Reabrir la última carpeta» en Chrome/Edge) para que lea los cambios.</li>
+ <li>Los archivos antiguos <code>.doc</code> no sirven: ábrelos en Word y usa <b>Archivo → Guardar como → Documento de Word (.docx)</b>.</li>
+</ol>
+
+<h3>PARTE 2 · Convertir un Word tuyo en plantilla</h3>
+<ol>
+ <li><b>Abre en Word una diligencia que ya uses</b> (con los datos de un caso real o de ejemplo).</li>
+ <li><b>Guarda una copia antes de tocar nada:</b> Archivo → <i>Guardar como</i> → elige la subcarpeta correcta dentro de «Plantillas» y ponle el nombre numerado (<code>03_Citacion_testigo.docx</code>). Así tu original queda intacto.</li>
+ <li><b>Localiza cada dato que cambia de un caso a otro</b> (número de diligencias, nombre del denunciante, fecha, lugar…). Bórralo y, <b>en su lugar, escribe el marcador</b> con dobles llaves y en mayúsculas. Por ejemplo, donde ponía «2026-000123» escribe <code>{{NUMERO}}</code>.</li>
+ <li><b>Usa la tabla de marcadores de más abajo.</b> Lo más cómodo: haz clic en un marcador de la tabla (se copia solo) y pégalo en Word con <b>Ctrl + V</b>. Así no hay errores de escritura.</li>
+ <li><b>Formato:</b> el dato aparecerá con el mismo formato (negrita, tamaño, tipo de letra) que tenga el marcador. Si lo quieres en negrita, pon el marcador en negrita.</li>
+ <li><b>Lo que no cambia, déjalo como texto normal</b> (el encabezado fijo, las fórmulas legales, etc.). Los marcadores también funcionan en encabezados, pies de página, tablas y cuadros de texto.</li>
+ <li><b>Guarda y cierra Word</b> (importante: con el archivo abierto en Word, el navegador puede no poder leerlo).</li>
+ <li><b>Prueba:</b> en la aplicación vuelve a elegir la carpeta, marca esa plantilla, rellena datos de prueba y genera. Abre el Word resultante y comprueba que todo está en su sitio.</li>
+</ol>
+
+<h3>Tabla de marcadores</h3>
+<p class="muted" style="color:var(--muted);margin-top:0">Haz clic en uno para copiarlo. Se pueden escribir en mayúsculas o minúsculas, pero siempre con <b>dos llaves a cada lado</b> y sin acentos ni espacios.</p>
+<div class="mk-grid">
+ <div class="mk-box"><b>Datos del expediente</b>${gen}</div>
+ <div class="mk-box"><b>Datos de cada interviniente</b>${per}<p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Si una plantilla contiene alguno de estos, la aplicación genera <b>un documento por persona</b> (puedes elegir a quiénes).</p></div>
+</div>
+
+<h3>PARTE 3 · Marcadores propios (datos que solo pide una plantilla)</h3>
+<ol>
+ <li>Inventa el nombre que quieras, en mayúsculas y con guion bajo, y escríbelo entre dobles llaves: por ejemplo <code>{{FECHA_CITACION}}</code> o <code>{{NUMERO_CUENTA}}</code>.</li>
+ <li>Al cargar la plantilla, la aplicación lo detecta sola y te muestra una casilla en el paso 4 para rellenarlo. No hay que configurar nada.</li>
+ <li>Si el nombre empieza o termina por <code>FECHA</code> (<code>FECHA_CITACION</code>, <code>CITACION_FECHA</code>), aparece un selector de fecha. Y <code>{{FECHA_CITACION_LARGA}}</code> la escribe como «14 de diciembre de 2026».</li>
+ <li>Si ese dato lo vas a usar en <b>todas</b> tus diligencias, avísame y lo añadimos al formulario general (basta una línea en <code>ajustes.js</code>).</li>
+</ol>
+
+<h3>Si algo no se rellena</h3>
+<ul>
+ <li><b>El marcador sigue saliendo con llaves:</b> casi siempre es una errata (<code>{NUMERO}</code> con una sola llave, un acento, o un espacio dentro del nombre). Cópialo de la tabla.</li>
+ <li><b>Sale ______ :</b> es lo previsto: ese dato lo dejaste vacío (puedes desactivarlo en la barra inferior).</li>
+ <li><b>No aparece la plantilla:</b> comprueba que es .docx, que no empieza por <code>~$</code> y que está dentro de la carpeta elegida.</li>
+ <li><b>No descarga todos los archivos:</b> el navegador puede preguntar si permites descargas múltiples; pulsa <i>Permitir</i>. Si prefieres un solo archivo, marca «Agrupar todo en un solo ZIP».</li>
+ <li><b>Los datos dentro de imágenes</b> (un sello escaneado, por ejemplo) no se pueden sustituir.</li>
+</ul>
+
+<h3>Privacidad</h3>
+<p>La aplicación no se conecta a internet (el propio archivo lo tiene prohibido) y no guarda tus datos: al cerrar o recargar la página desaparecen. Lo único que Chrome/Edge pueden recordar es <i>dónde está</i> la carpeta de plantillas, nunca su contenido. Los documentos generados quedan en tu carpeta de Descargas: bórralos o guárdalos donde corresponda cuando termines.</p>`;
+  $('guideBox').querySelectorAll('.chip').forEach(c => c.onclick = async () => {
+    const txt = c.dataset.copy;
+    try { await navigator.clipboard.writeText(txt); } catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
+    c.classList.add('ok'); const old = c.textContent; c.textContent = '¡Copiado!'; setTimeout(() => { c.classList.remove('ok'); c.textContent = old; }, 900);
+  });
+}
+
+/* ---------- Arranque ---------- */
+$('appTitle').textContent = A.titulo || 'Generador de diligencias'; $('appSub').textContent = A.subtitulo || '';
+document.title = A.titulo || 'Generador de diligencias';
+buildGeneral(); renderPeople(); renderTemplates(); buildGuide();
+</script>
+</body>
+</html>
